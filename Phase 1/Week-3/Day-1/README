@@ -1,0 +1,171 @@
+Locator Recorder README
+Dec 25, 2026 · @Nujagz
+Overview
+Locator Recorder is a Chrome and Edge extension that captures unique, stable locators for web elements while you use a page. It is built for test-automation engineers who need locators they can paste straight into automation scripts.
+Turn recording on, hover to inspect a field, then interact with it. Each field you interact with is saved with its raw locators: ID, Name, CSS selector, relative XPath and Link text. You can copy any locator or export everything to a Word table.
+Item	Detail
+Version	1.0.0
+Browsers	Google Chrome and Microsoft Edge, version 102 or later
+Extension format	Manifest V3, loaded unpacked from a local folder
+Tech stack	HTML, CSS and JavaScript only
+Output	Raw locators only. No Selenium, Playwright or Cypress code is generated
+Features
+•	Start and stop recording. A toggle in the popup turns recording on and off. The toolbar icon shows a red REC badge while it is on.
+•	Nothing happens when recording is off. The extension adds no outline, no tooltip and no page listeners, and saves nothing.
+•	Hover inspection. The element under the mouse is outlined, and a tooltip shows its type and best locator.
+•	Capture on interaction. A field is recorded only when you click it, type in it, select an option, or tick it. Hovering alone records nothing.
+•	Unique locators. Every locator is checked against the live page and kept only if it matches exactly one element.
+•	Stable locators. Auto-generated ids and classes are ignored, and absolute XPath is never produced.
+•	Copy. Copy a single locator from the page confirmation or the popup, or copy all recommended locators as a table.
+•	Word export. One click downloads a .docx file with a table of the fields you interacted with.
+•	Persistent list. Recorded fields survive the popup closing, page reloads and navigation to other pages.
+•	iframes and shadow roots. Fields inside them are recorded with a note naming the frame or shadow host.
+Installation
+The extension is loaded unpacked from a folder on your PC. No store account or build step is needed.
+Google Chrome
+1.	Unzip locator-recorder.zip so you have a locator-recorder folder.
+2.	Open chrome://extensions.
+3.	Turn on Developer mode in the top right.
+4.	Click Load unpacked and choose the locator-recorder folder, the one that contains manifest.json.
+5.	Click the puzzle icon in the toolbar and pin Locator Recorder.
+Microsoft Edge
+1.	Unzip locator-recorder.zip so you have a locator-recorder folder.
+2.	Open edge://extensions.
+3.	Turn on Developer mode in the left panel.
+4.	Click Load unpacked and choose the locator-recorder folder.
+5.	Click the extensions icon in the toolbar and show Locator Recorder.
+After loading
+•	Refresh any tab that was already open. The extension only works on pages loaded after it was installed.
+•	To try the demo page from disk, open the extension’s Details page and turn on Allow access to file URLs. Then open demo/test-page.html in the browser.
+•	Keep the folder where it is. The browser loads the extension from that location each time it starts.
+How to use
+1.	Open the page you want to automate and click the extension icon.
+2.	Click Start recording. The popup shows “Recording is ON” and the icon shows a red REC badge.
+3.	Hover over a field. It is outlined, and a tooltip shows its type and best locator.
+4.	Interact with fields as your test would: click, type, select from a dropdown, tick a checkbox or radio button.
+5.	A confirmation appears at the top right of the page with a Copy button for the recommended locator.
+6.	Open the popup to review the recorded fields.
+7.	Click Stop recording when you have finished.
+Popup actions
+Action	What it does
+Copy (per locator)	Copies that one locator to the clipboard
+Field name	Click the name to rename a field. The new name is used in the Word export
+Delete (x)	Removes one recorded field
+Copy all	Copies every recommended locator as a tab-separated table that pastes into Excel
+Export to Word	Downloads the .docx file
+Clear all	Removes every recorded field. It asks for a second click to confirm
+Block page action while recording
+This setting is off by default, so the page responds normally to your interactions. Turn it on to record a click without the page reacting to it. Use it to capture the locator of a Submit or Delete button without triggering it.
+What is recorded
+One entry is kept per field. Interacting with the same field again adds the new interaction to the existing entry.
+Item	Detail
+Field name	Label text, aria-label, placeholder or visible text. Editable in the popup
+Field type	Text field, Password field, Checkbox, Radio button, Dropdown, Button, Link and similar
+Interaction	Clicked, Text entered, Option selected, Checked, Unchecked, Selected, File selected, Value changed
+Locators	Every locator that matched exactly one element, best first
+Context	The iframe or shadow root the field sits in, if any
+Page	Title and URL of the page
+Typed values are never read or stored. The extension records only that text was entered, so passwords and test data stay out of the list and the export.
+How the recommended locator is chosen
+Locators are tried in the order below. Each one is kept only if it matches exactly one element in the live page, and the first one kept is marked Recommended.
+Priority	Based on	Example
+1	Test attributes: data-testid, data-test-id, data-test, data-qa, data-cy, data-e2e, data-automation-id, data-automation	[data-testid="signup-email"]
+2	id, unless it looks auto-generated	first-name
+3	name, with value for radio buttons and checkboxes	input[name="plan"][value="pro"]
+4	aria-label	button[aria-label="Open help"]
+5	placeholder	input[placeholder="Enter first name"]
+6	Label text	//input[@id=//label[normalize-space()='Last name']/@for]
+7	Visible text	//button[normalize-space()='Cancel']
+8	Other attributes: title, alt, href, stable class names, type, role	button.btn-secondary
+9	Short path scoped to the nearest parent with a stable id	#users-table tr:nth-of-type(2) > td:nth-of-type(3) > button
+An id or class is treated as auto-generated when it contains a long run of digits, a hash-like token, or a framework prefix. Examples are input-48213, css-1dbjc4n and mat-input-3.
+Word export
+Export to Word downloads a real .docx file named locators_YYYY-MM-DD_HHmm.docx, for example locators_2026-12-25_1848.docx.
+The document is A4 landscape. It has a title, the export date, a count of fields and pages, then one table for each page URL. Each table lists only the fields you interacted with while recording was on, in the order you interacted with them.
+Column	Content
+No.	Order of interaction
+Field name	The field’s label, or the name you gave it in the popup
+Field type	Text field, Checkbox, Dropdown, Button and so on
+Interaction performed	For example “Clicked, Text entered”
+Recommended locator	The best unique locator, with an “Inside:” note for iframes and shadow roots
+Locator type	ID, Name, CSS, XPath or Link text, and what it is based on
+Other locators	Every other unique locator found for the field
+The file is built by lib/docx-export.js in plain JavaScript. No third-party library is used.
+Permissions and privacy
+The extension makes no network requests, and all data stays on your machine.
+Permission	Why it is needed
+storage	Keeps the recording on/off state and the recorded fields in the browser’s local extension storage
+Content script on all sites	Lets you record on any page you choose. The script stays dormant until recording is on
+•	Typed values, including passwords, are never read or stored.
+•	Recording switches off when the browser restarts, so a new session never starts capturing by accident.
+•	Recorded fields stay in local storage until you delete them or click Clear all.
+•	Removing the extension deletes everything it stored.
+Tech stack and folder structure
+The extension is written in HTML, CSS and JavaScript only. There are no frameworks, no TypeScript, no build step, no npm packages and no remote code. The files run exactly as written.
+File	Purpose
+manifest.json	Extension manifest (Manifest V3)
+background/service-worker.js	Stores recorded fields and updates the REC badge
+content/overlay-styles.js	Styles for the on-page outline, tooltip and confirmation
+content/locator-engine.js	Builds locators, ranks them and checks each one is unique
+content/content.js	Hover highlighting and interaction capture
+popup/popup.html, popup.css, popup.js	Start and stop, recorded list, copy, export and clear
+lib/docx-export.js	Builds the Word file
+icons/	Extension icons
+demo/test-page.html	Sample page for trying the extension
+README.md	Short readme kept with the code
+Editing in VS Code
+1.	In VS Code, choose File > Open Folder and pick the locator-recorder folder.
+2.	Edit and save the file you want to change.
+3.	Open chrome://extensions or edge://extensions and click the reload icon on the Locator Recorder card.
+4.	Refresh the web page you are testing so it picks up the new content script.
+No VS Code extensions are needed.
+To change	Edit
+Which locators are generated and their priority	content/locator-engine.js
+Which interactions are captured	content/content.js
+The popup layout or wording	popup/popup.html, popup/popup.css, popup/popup.js
+The Word table columns or styling	lib/docx-export.js
+Test checklist
+Version 1.0.0 passed an automated run of 38 checks in Chrome 159 against demo/test-page.html. It has not yet been run in Microsoft Edge, and the exported file has not yet been opened in Microsoft Word itself.
+Use the demo page or your own application to confirm each item.
+☐ Recording off: hover and click several fields. No outline, no tooltip, no badge, nothing added to the list.
+☐ Start recording: the popup shows “Recording is ON” and the icon shows REC.
+☐ Hover: each field is outlined and the tooltip shows its type and a locator.
+☐ Text field: click and type. One entry shows “Clicked, Text entered” and the typed text appears nowhere.
+☐ Dropdown: choose an option. The entry shows “Option selected”.
+☐ Checkbox and radio button: tick them. Entries show “Checked” and “Selected”.
+☐ Radio group: two radio buttons with the same name get different locators.
+☐ Buttons and links: click them. Entries show “Clicked”.
+☐ Repeated elements: click two “Edit” buttons in the demo table. Each gets a different locator.
+☐ Auto-generated id: the demo “Last name” field is not located by input-48213.
+☐ Uniqueness: in the DevTools console, document.querySelectorAll('<css>') or $x('<xpath>') returns exactly one element.
+☐ iframe and shadow root: demo sections 5 and 6 are recorded with an “Inside:” note.
+☐ Copy: the Copy buttons on the page and in the popup put the locator on the clipboard.
+☐ Copy all: the result pastes into Excel as a table.
+☐ Persistence: reload the page or go to another page. The list is kept and recording continues.
+☐ Rename, delete and Clear all each work. Clear all asks for a second click.
+☐ Block page action: with it on, clicking the demo “Create account” button is recorded but the form does not submit.
+☐ Export to Word: the .docx opens in Word with one table per page and the seven columns.
+☐ Stop recording: the badge and outline disappear, and further clicks add nothing.
+Known limitations
+Limitation	Detail
+Browser pages	chrome:// and edge:// pages, the new tab page, the Chrome Web Store, Edge Add-ons and the built-in PDF viewer cannot be recorded. Browsers do not allow extensions there
+Tabs open before installing	They need one refresh before they can be recorded
+Closed shadow roots	Extensions cannot see inside them. The host element is recorded instead of the field
+Open shadow roots	Only CSS locators are offered, because XPath cannot look inside a shadow root
+Cross-origin iframes	The field’s locators are valid inside the frame, but the iframe element’s own locator cannot be read. The note shows the frame’s address instead
+Dynamic pages	Uniqueness is checked at the moment you interact. A locator can stop being unique if the page changes later
+Position-based locators	Locators marked “position” or “path from stable parent” are the most fragile. Ask developers for a data-testid where you see them
+Native modal dialogs and fullscreen	They can sit above the outline, so the highlight may be hidden. Recording still works
+Script-generated events	Only real mouse and keyboard actions are recorded. Clicks or changes fired by the page’s own code are ignored
+Popup closes on page click	This is normal browser behaviour. Recording carries on and the list is kept
+Troubleshooting
+Symptom	Fix
+The popup says “This tab cannot be recorded yet”	Refresh the page once. If it is a browser page such as the new tab page, it cannot be recorded
+No outline or tooltip appears on hover	Check that the popup shows “Recording is ON”, then refresh the page
+Nothing is added to the list	A field is recorded when you interact with it, not when you hover. Click or type in the field
+The demo page opened from disk is not recorded	Turn on Allow access to file URLs on the extension’s Details page, then refresh
+Clicking a button navigates away before you can copy the locator	Turn on Block page action while recording, or copy the locator from the popup afterwards
+Code changes have no effect	Click the reload icon on the extension card, then refresh the web page
+“Load unpacked” reports a missing manifest	Choose the locator-recorder folder that directly contains manifest.json, not its parent folder
+Recording is off after restarting the browser	This is by design. Click Start recording again. The recorded list is still there
+
