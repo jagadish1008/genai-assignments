@@ -1,1 +1,179 @@
-Day 2
+# User Story to Tests
+
+## Overview
+
+User Story to Tests is a web application that turns a Jira user story into reviewable test cases and creates the approved tests in Xray. A reviewer can approve the complete generated suite or select only specific test cases before anything is created in Jira.
+
+The implementation described here uses:
+
+- Jira site: `jagadishsai1993-1773666556508.atlassian.net`
+- Jira space: `Gen AI Dec (KAN)`
+- Story used in the walkthrough: `KAN-46`, Employee Profile Basic Details
+- AI engine: Groq
+- Default model: `openai/gpt-oss-120b`
+
+## Implemented Features
+
+### 1. Login
+
+The application starts at a login page. Test generation and Jira operations are available only after signing in.
+
+- Username and masked Password fields
+- Login action that opens the home page
+- Application name and sign-in prompt
+
+![ss-0: login page](screenshots/ss-0.png)
+
+### 2. AI and Jira Home Page
+
+The home page connects the AI engine, Jira account and story form.
+
+- Groq is selected as the AI provider.
+- `openai/gpt-oss-120b` is the default model.
+- Auto-switch is shown as enabled.
+- The connected Jira account is `jey`.
+- The project list reads from the connected Jira site.
+- Story Title and Acceptance Criteria are required.
+- Summary, Description and Additional Info are optional.
+- Logout is available in the top-right corner.
+
+![ss-01: home page](screenshots/ss-01.png)
+
+### 3. Jira Story Import
+
+A story can be loaded directly from Jira instead of entering the form manually.
+
+- Projects are loaded from the connected Jira site.
+- Stories are listed with their key, title and status.
+- The story list includes a key or title filter.
+- Selecting a story fills the Story Title, Summary, Description, Acceptance Criteria and Additional Info fields.
+- A confirmation links to the imported Jira story.
+
+![ss-02: Jira story import](screenshots/ss-02.png)
+
+For `KAN-46`, the loaded values are:
+
+| Field | Value |
+| --- | --- |
+| Story Title | Employee Profile Basic Details |
+| Summary | Extract employee profile information |
+| Description | As a user, I want to employee profile basic details so that the related functionality works as expected. |
+| Acceptance Criteria | Given the system is operational, when the user performs the intended action, then the system should respond accurately and meet functional expectations. |
+| Additional Info | Jira: KAN-46 \| Type: Story \| Status: To Do |
+
+### 4. AI Test Case Generation and Review
+
+The selected AI model generates test cases from the story. The generated cases remain for review until a person approves them.
+
+- A summary describes the coverage in the generated suite.
+- Counters show the total and category counts.
+- The results table shows Test Case ID, Title, Category and Expected Result.
+- Each row can be expanded.
+- An approval gate prevents Xray creation until approval.
+
+![ss-03: generated test cases waiting for approval](screenshots/ss-03.png)
+
+### 5. Xray Test Creation
+
+Approving the generated suite creates one Xray test for each approved test case.
+
+- The walkthrough created five tests: `KAN-55` to `KAN-59`.
+- Each test is named from the story and test sequence.
+- The results table shows an XRAY TEST link and Jira key for every created test.
+
+![ss-04: test cases after approval](screenshots/ss-04.png)
+
+| Test case | Title | Xray test | Jira key |
+| --- | --- | --- | --- |
+| TC-001 | View employee profile basic details | KAN-46-TC-01 | KAN-55 |
+| TC-002 | Verify mandatory fields are displayed on profile | KAN-46-TC-02 | KAN-56 |
+| TC-003 | Edit employee basic details and save | KAN-46-TC-03 | KAN-57 |
+| TC-004 | Search for employee and view profile | KAN-46-TC-04 | KAN-58 |
+| TC-005 | Export employee basic details to PDF | KAN-46-TC-05 | KAN-59 |
+
+Xray test names use `<story key>-TC-<number>: <title>`. For example:
+
+`KAN-55: KAN-46-TC-01: View employee profile basic details`
+
+| Part | Meaning |
+| --- | --- |
+| Story key | The source story, such as `KAN-46` |
+| TC | Marks the item as a test case |
+| Number | The creation order for the story, such as `01` |
+| Title | The test case title |
+| Jira key | Jira's unique key assigned to the created test |
+
+### 6. Story Traceability
+
+Every created test is linked back to the story used to generate it.
+
+- Each test is linked from the story under Linked work items in the `is tested by` group.
+- The five tests for `KAN-46` are `KAN-55`, `KAN-56`, `KAN-57`, `KAN-58` and `KAN-59`.
+- The tests are created in the To Do status.
+
+![ss-05: story traceability](screenshots/ss-05.png)
+
+### 7. Test Content in Jira
+
+The created Xray test contains the information needed by a tester.
+
+- The Description includes Category, Test data and Expected result.
+- The test links back to the source story under Linked work items in the `tests` group.
+- The Xray test type is set to Manual.
+- The Xray panel contains Test details, Preconditions, Test Sets, Test Plans and Test Runs.
+
+![ss-06: test content in Jira](screenshots/ss-06.png)
+
+### 8. Xray Manual Test Steps
+
+The generated test steps are written into Xray as manual steps.
+
+- Each step has Action, Data and Expected Result fields.
+- Test data is placed in the Data field of the relevant step.
+- Steps can be edited, reordered and added in Xray.
+
+![ss-07: manual test steps](screenshots/ss-07.png)
+
+The first visible steps for `KAN-55` are:
+
+| Step | Action | Data | Expected Result |
+| --- | --- | --- | --- |
+| 1 | Log in with valid credentials | Employee ID: 12345 | None |
+| 2 | Navigate to the Employee Directory | None | None |
+| 3 | Select employee with ID 12345 | None | None |
+
+The overall expected result remains in the test Description. It is not currently written into each individual step.
+
+### 9. Manual Test Case Selection
+
+The reviewer can choose exactly which generated test cases should be created in Xray.
+
+- Each test case row has a tick box.
+- The header has a tick box for all rows.
+- Selecting all rows creates all generated tests.
+- Unselected test cases remain in the review list but are not sent to Xray.
+- Xray naming follows the selected test's creation order for the story, not its original TC number.
+
+![ss-08: test case selection](screenshots/ss-08.png)
+
+In the `KAN-49` example, only `TC-002` was selected:
+
+- Xray test: `KAN-49-TC-01`
+- Jira key: `KAN-60`
+- The source story shows only `KAN-60` under `is tested by`
+
+![ss-09: one test case selected](screenshots/ss-09.png)
+
+![ss-10: selected test linked to the story](screenshots/ss-10.png)
+
+## End-to-End Flow
+
+1. Log in.
+2. Select a Jira project and story.
+3. Generate test cases with Groq.
+4. Review the generated suite.
+5. Tick the test cases to create in Xray.
+6. Approve the selection.
+7. Create the selected tests in Xray.
+8. Link each test to the source Jira story.
+9. Write the test description and manual steps in Xray.
